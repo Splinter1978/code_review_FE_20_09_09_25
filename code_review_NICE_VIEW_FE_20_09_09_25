@@ -1,0 +1,671 @@
+// КОД РЕВЬЮ "НАЙС ВЬЮ"
+https://github.com/xx1lly/nice-view //
+
+
+1. Загальне враження
+Сильні сторони:
+
+Чиста, семантична розмітка з правильною вкладеністю.
+Використання section, article, figure, aside — чудово для SEO та доступності.
+Правильна ієрархія заголовків (h1, h2, h3).
+Використання aria-label, aria-labelledby, role для покращення доступності.
+Прелоадинг шрифтів та зображень для покращення Core Web Vitals.
+Правильне використання picture та source для WebP.
+
+Проблеми:
+
+
+Відсутній main заголовок для екранних читалок.
+Деякі кнопки не мають текстового вмісту (лише іконки).
+
+
+2. Семантика та структура
+Добре: Використання семантичних тегів
+html
+<header class="header">...</header>
+<main>
+  <section class="hero" id="home">...</section>
+  <section class="philosophy" id="about">...</section>
+  <section class="apartments" id="apartments">...</section>
+  <section class="infrastructure" id="infrastructure">...</section>
+  <section class="gallery" id="gallery">...</section>
+  <section class="contact" id="contacts">...</section>
+</main>
+<footer class="footer">...</footer>
+Це ідеальна структура для будь-якого сайту.
+
+Проблема: <main> без явного заголовку
+Екранні читалки можуть не зрозуміти, що це основний контент.
+
+Рішення: Додати прихований заголовок:
+
+html
+<main>
+  <h1 class="visually-hidden">Nice View Residence — преміальний житловий комплекс</h1>
+  <!-- решта контенту -->
+</main>
+css
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+Проблема: href="#" у футері
+html
+<a href="#" aria-label="YouTube">
+  <svg>...</svg>
+</a>
+Це призводить до перезавантаження сторінки або переходу вгору.
+
+Рішення: Використовувати href="javascript:void(0)" або role="button":
+
+html
+<a href="#" aria-label="YouTube" onclick="return false;">...</a>
+<!-- або краще: -->
+<a href="https://youtube.com/..." target="_blank" rel="noopener noreferrer" aria-label="YouTube">...</a>
+
+Проблема: Кнопки без тексту
+html
+<button type="button" class="gallery__control gallery__control--prev">
+  <svg>...</svg>
+</button>
+Екранні читалки прочитають це як "кнопка" без пояснення.
+
+Рішення: Вже є aria-label="Previous slide" — добре! Але можна додати прихований текст:
+
+html
+<button type="button" class="gallery__control" aria-label="Previous slide">
+  <span class="visually-hidden">Попередній слайд</span>
+  <svg>...</svg>
+</button>
+
+
+3. Доступність (a11y)
+
+Добре: ARIA-атрибути
+html
+<nav class="header__nav" aria-label="Main navigation">
+  ...
+</nav>
+
+<aside class="header__mobile" aria-label="Mobile navigation menu">
+  ...
+</aside>
+
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  ...
+</div>
+
+
+Критично: Відсутній skip-link
+Користувачі клавіатури змушені перебирати всі посилання в хедері, щоб потрапити до контенту.
+
+Рішення: Додати на початку <body>:
+
+html
+<a href="#main-content" class="skip-link">Перейти до основного контенту</a>
+css
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  background: var(--nv-gold);
+  color: #fff;
+  z-index: 9999;
+  transition: top 0.3s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+html
+<main id="main-content">...</main>
+
+
+Проблема: Зображення без alt у галереї
+html
+<img src="./img/gallery-main.webp" alt="Nice View gallery photo 2" />
+Тут є alt, але він неінформативний. Для галереї краще:
+
+html
+<img src="./img/gallery-main.webp" alt="Панорамний вид на житловий комплекс Nice View з висоти пташиного польоту" />
+
+Проблема: Модальні вікна без aria-describedby
+html
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  ...
+</div>
+
+
+Рішення: Додати aria-describedby для опису:
+
+html
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
+  <p id="modalDescription" class="visually-hidden">Форма для зв'язку з нами. Заповніть поля і ми відповімо найближчим часом.</p>
+  ...
+</div>
+
+
+4. Продуктивність
+
+Добре: Прелоадинг ресурсів
+html
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preload" as="image" href="./img/bg1.webp" fetchpriority="high" />
+Чудово! Але можна додати ще:
+
+html
+<link rel="preload" as="style" href="./css/bundle.css" />
+<link rel="preload" as="script" href="./js/app.js" />
+
+Добре: loading="lazy" та decoding="async"
+html
+<img src="./img/plan_a.webp" loading="lazy" decoding="async" />
+
+Проблема: Google Fonts блокують рендеринг
+Використання media="print" з onload="this.media='all'" — чудове рішення!
+
+Але можна покращити з font-display: swap у CSS:
+
+css
+@font-face {
+  font-family: 'DM Sans';
+  font-display: swap;
+  /* ... */
+}
+
+
+5. SEO
+
+Добре: Мета-теги
+html
+<title>Nice View Residence</title>
+<meta name="description" content="Nice View — premium residential complex for comfortable family life" />
+
+
+Рекомендація: Додати Open Graph та Twitter Cards:
+
+html
+<meta property="og:title" content="Nice View Residence" />
+<meta property="og:description" content="Преміальний житловий комплекс для комфортного сімейного життя" />
+<meta property="og:image" content="https://niceview.com/img/og-image.jpg" />
+<meta property="og:url" content="https://niceview.com/" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+
+
+6. Валідність
+
+Проблема: Дублювання id
+html
+<label class="header__overlay" for="header-menu-toggle"></label>
+<aside class="header__mobile" aria-label="Mobile navigation menu">
+  <label class="header__mobile-close" for="header-menu-toggle">...</label>
+</aside>
+Два label для одного input — це валідно, але може заплутати екранні читалки.
+
+Рішення: Використовувати один label або aria-controls.
+
+
+Добре: Валідний DOCTYPE та кодування
+html
+<!doctype html>
+<meta charset="UTF-8" />
+
+
+
+CSS
+
+1. Загальне враження
+Сильні сторони:
+
+Використання CSS Custom Properties (змінні) — чудово для підтримки тем та консистентності.
+Адаптивність з продуманими медіа-запитами.
+Модульний підхід до стилів (кожен компонент окремо).
+prefers-reduced-motion — турбота про користувачів.
+Використання clamp() для адаптивних розмірів шрифтів.
+
+
+
+Проблеми:
+
+Дублювання стилів для ::before та ::after.
+Деякі селектори занадто специфічні.
+Відсутній focus-visible стиль для багатьох інтерактивних елементів.
+scrollbar-width: none приховує скролбар, що шкодить доступності.
+Надмірне використання !important (хоч і в малій кількості).
+
+
+2. CSS Custom Properties (змінні)
+
+Добре: Організація змінних
+css
+:root {
+  --nv-ink: #221e18;
+  --nv-gold: #9c8760;
+  --primary-color: #86714f;
+  --font-heading: "Playfair Display", Georgia, serif;
+  --container-max-width: 1295px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+Рекомендація: Додати змінні для медіа-запитів:
+
+css
+:root {
+  --breakpoint-mobile: 480px;
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1024px;
+  --breakpoint-wide: 1295px;
+}
+
+Добре: Семантичні назви
+--nv-gold, --nv-ink, --nv-paper — легко зрозуміти призначення.
+
+3. Скидання стилів (reset)
+
+Добре: Сучасний reset
+css
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+Але можна додати font-family: inherit для полів форми (вже є частково).
+
+
+4. Доступність (a11y) у CSS
+
+Критично: Прихований скролбар
+css
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+Це серйозна проблема доступності! Користувачі миші з вадами зору використовують скролбар для навігації.
+
+Рішення: Показати скролбар, але зробити його стилізованим:
+
+css
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--nv-paper);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--nv-gold);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--nv-gold-deep);
+}
+
+Проблема: Відсутній :focus-visible для багатьох елементів
+
+css
+:focus-visible {
+  outline: 2px solid var(--nv-gold);
+  outline-offset: 2px;
+}
+
+Це глобальний стиль, але він не застосовується до деяких елементів через більш специфічні селектори.
+
+Рішення: Додати :focus-visible для всіх інтерактивних елементів:
+
+css
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--nv-gold);
+  outline-offset: 2px;
+}
+
+Добре: prefers-reduced-motion
+css
+@media (prefers-reduced-motion: reduce) {
+  .philo-enter {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+Чудова турбота про користувачів з чутливістю до руху!
+
+
+5. Продуктивність CSS
+
+Проблема: Надмірна специфічність
+css
+.header.is-scrolled .header__brand { color: #4a4235; }
+.header.is-scrolled .header__link { color: #5b5346; }
+.header.is-scrolled .header__link:hover { ... }
+.header.is-scrolled .header__button { ... }
+Це створює важкі для перевизначення селектори.
+
+Рішення: Використовувати CSS Custom Properties:
+
+css
+.header {
+  --link-color: #fff;
+  --brand-color: #fff;
+}
+
+.header.is-scrolled {
+  --link-color: #5b5346;
+  --brand-color: #4a4235;
+}
+
+.header__link {
+  color: var(--link-color);
+}
+
+
+Проблема: animation на великій кількості елементів
+css
+.apartment-card:hover::after {
+  left: 150%;
+  transition: 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+При наведенні на картку запускається анімація на псевдоелементі, що може викликати перемальовування.
+
+Рекомендація: Використовувати transform замість left:
+
+css
+.apartment-card::after {
+  transform: translateX(-100%);
+  transition: transform 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.apartment-card:hover::after {
+  transform: translateX(150%);
+}
+
+
+Добре: will-change для анімацій
+css
+.header__mobile {
+  will-change: transform;
+}
+
+.hero__blob {
+  will-change: transform;
+}
+
+6. Адаптивність
+
+Критична проблема: використаний підхід Desktop First.
+
+Добре: Продумані медіа-запити
+css
+@media (max-width: 1024px) { ... }
+@media (max-width: 768px) { ... }
+@media (max-width: 480px) { ... }
+@media (max-width: 360px) { ... }
+@media (max-width: 900px) and (max-height: 520px) { ... }
+Чудова деталізація для різних пристроїв!
+
+
+Проблема: Дублювання padding у контейнері
+css
+.container { padding: 0 40px; }
+
+@media (max-width: 1024px) {
+  .container { padding: 0 28px; }
+}
+
+@media (max-width: 768px) {
+  .container { padding: 0 20px; }
+}
+
+@media (max-width: 480px) {
+  .container { padding: 0 16px; }
+}
+
+@media (max-width: 360px) {
+  .container { padding: 0 14px; }
+}
+Рішення: Використовувати clamp():
+
+css
+.container {
+  padding: 0 clamp(14px, 4vw, 40px);
+}
+
+Добре: Адаптивні шрифти з clamp()
+css
+.hero__title {
+  font-size: clamp(56px, 8vw, 108px);
+}
+
+.gallery__title {
+  font-size: clamp(28px, 3.8vw, 44px);
+}
+7. Дублювання та оптимізація
+
+Проблема: Повторювані стилі для скляних ефектів
+css
+.header::before {
+  background: linear-gradient(...);
+  backdrop-filter: blur(20px);
+  /* ... */
+}
+
+.gallery__glass-panel .lg-surface {
+  /* ... */
+}
+
+.contact__card {
+  /* ... */
+}
+Багато повторюваних backdrop-filter, border-radius, box-shadow.
+
+Рішення: Створити утилітні класи:
+
+css
+.glass-light {
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.glass-dark {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+Проблема: Надмірність у анімаціях
+css
+@keyframes heroTitleReveal { ... }
+@keyframes heroSubtitleReveal { ... }
+@keyframes heroButtonReveal { ... }
+Всі три анімації роблять те саме: opacity: 0 → 1, transform: translateY() → 0.
+
+Рішення: Використовувати один клас:
+
+css
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero__title {
+  animation: fadeInUp 1.2s var(--ease-out) 0.3s forwards;
+}
+
+8. Підтримка браузерів
+
+Добре: Префікси для backdrop-filter
+css
+backdrop-filter: blur(20px) saturate(160%);
+-webkit-backdrop-filter: blur(20px) saturate(160%);
+
+Проблема: Відсутні префікси для clamp()
+css
+font-size: clamp(56px, 8vw, 108px);
+clamp() підтримується в сучасних браузерах, але для старих версій Safari потрібен fallback:
+
+css
+font-size: 56px;
+font-size: clamp(56px, 8vw, 108px);
+
+9. Візуальні ефекти
+
+Добре: Скляний ефект (Glassmorphism)
+css
+.contact__card {
+  background: linear-gradient(135deg, rgba(138, 122, 94, 0.85), ...);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+Чудово реалізований сучасний дизайн-патерн.
+
+Добре: Мікро-взаємодії
+css
+.header__brand:hover {
+  opacity: 0.85;
+  letter-spacing: 0.18em;
+}
+
+.header__button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -10px rgba(122, 102, 71, 0.65);
+}
+
+Дрібні, але приємні анімації, які покращують UX.
+
+10. Поради для покращення CSS
+1. Впровадити CSS-методологію (BEM)
+Зараз використовується щось схоже на BEM, але з деякими відхиленнями:
+
+css
+/* Зараз */
+.header__burger-line { ... }
+
+/* BEM правильно */
+.header__burger-line--active { ... }
+.header__burger-line--dark { ... }
+
+
+3. Додати CSS-змінні для брейкпоїнтів
+css
+:root {
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1295px;
+}
+
+@media (max-width: var(--breakpoint-md)) {
+  /* ... */
+}
+
+4. Оптимізувати анімації для продуктивності
+Використовувати transform та opacity замість left, top, width, height:
+
+css
+/* Погано */
+.slide {
+  transition: left 0.3s ease;
+  left: 0;
+}
+
+.slide.active {
+  left: 100px;
+}
+
+/* Добре */
+.slide {
+  transition: transform 0.3s ease;
+  transform: translateX(0);
+}
+
+.slide.active {
+  transform: translateX(100px);
+}
+
+5. Додати contain для ізоляції компонентів
+css
+.apartment-card {
+  contain: layout style paint;
+}
+
+.gallery__viewport {
+  contain: layout paint;
+}
+
+Це покращує продуктивність рендерингу.
+
+
+Загальний висновок
+HTML та CSS проєкту високої якості:
+
+Семантична розмітка 9/10
+
+Доступність 6/10 (потребує доопрацювання)
+
+Продуктивність 8/10
+
+Адаптивність 9/10
+
+Чистота коду 8/10
+
+Головні рекомендації:
+
+Додати skip-link для доступності клавіатури.
+
+Повернути скролбар (або стилізувати його).
+
+Оптимізувати специфічність селекторів через CSS-змінні.
+
+Додати :focus-visible для всіх інтерактивних елементів.
+
+Додати Open Graph теги для соцмереж.
+
+Загалом, це солідний проєкт, який легко довести до ідеалу з невеликими доопрацюваннями!

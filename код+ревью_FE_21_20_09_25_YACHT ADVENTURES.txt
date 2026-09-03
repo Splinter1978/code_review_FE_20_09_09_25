@@ -1,0 +1,780 @@
+
+
+
+Детальне код-ревю проєкту "YACHT ADVENTURES"
+
+---
+
+Загальне враження
+
+Проєкт має !багато проблем! на всіх рівнях: від семантики та доступності до стилізації та JavaScript. Видно, що це початкова версія з великою кількістю недоробок.
+
+Загальна оцінка: 4/10
+
+---
+
+ЧАСТИНА 1: HTML (index.html)
+
+---
+
+Критичні проблеми
+
+1. Порожні посилання `href="#"`
+
+
+<a href="#" class="header__link">About</a>
+<a href="#" class="header__link">Yachts</a>
+<a href="#" class="header__link">Reviews</a>
+
+Проблема: Клік призводить до перезавантаження сторінки або переходу вгору.
+
+Рішення:
+
+<a href="#about" class="header__link">About</a>
+<a href="#yachts" class="header__link">Yachts</a>
+<a href="#reviews" class="header__link">Reviews</a>
+
+
+2. Порожні `alt` атрибути
+
+<img src="./src/img/hero.man1.png" alt="man1">
+<img src="./src/img/hero.woman.png" alt="woman">
+
+
+Проблема: `alt="man1"` неінформативний для екранних читалок.
+
+Рішення:
+
+<img src="./src/img/hero.man1.png" alt="Фото задоволеного клієнта John">
+<img src="./src/img/hero.woman.png" alt="Фото задоволеної клієнтки Victoria">
+
+
+---
+
+3. Зображення без `alt` взагалі
+
+<img src="./src/img/hero.yacht.png" alt="boat">
+<img src="./src/img/richboy.png" alt="richboy">
+
+
+Проблема: `alt="boat"` та `alt="richboy"` — це безглузді описи.
+
+---
+
+4. Пусті `src` у зображеннях
+
+<img src="#" alt="diving">
+<img src="#" alt="fishing">
+<img src="#" alt="sunbathing">
+
+Проблема: Зображення не завантажаться. Це критична помилка.
+
+Рішення: Додати правильні шляхи до зображень.
+
+---
+
+5. Неправильна структура секцій
+
+<section class="info">
+    <div class="container">
+        <ul class="info__list">
+            <!-- 9 карток -->
+        </ul>
+    </div>
+</section>
+</section> <!-- ЗАЙВА ЗАКРИВАЮЧА ТЕГ -->
+
+Проблема: Двічі закривається `</section>`.
+
+---
+
+6. Відсутні заголовки в секціях
+
+<section class="aktivities">
+    <!-- Немає h2/h3 для секції -->
+</section>
+
+
+Проблема: Кожна секція повинна мати заголовок для SEO та доступності.
+
+---
+
+Проблеми середньої важливості
+
+7. Неправильна семантика навігації
+
+<nav class="header__nav">
+    <ul class="header__list">
+        <li class="header__item">
+            <a href="#" class="header__link">About</a>
+        </li>
+    </ul>
+</nav>
+
+
+Проблема: `nav` використовується правильно, але `href="#"` погано.
+
+---
+
+8. Відсутній `main` заголовок
+
+
+<main>
+    <section class="hero">
+        <!-- немає h1 -->
+    </section>
+</main>
+
+Рішення
+
+<main>
+    <h1 class="visually-hidden">Yacht Adventures — оренда люксових яхт</h1>
+    <section class="hero">...</section>
+</main>
+
+
+---
+
+9. Форма без атрибутів доступності
+
+<form>
+    <label>
+        <input type="text" placeholder="Full Name">
+    </label>
+</form>
+
+
+Проблема: Відсутні `for` та `id`, немає `aria-label` для полів.
+
+Рішення:
+
+<form id="contactForm" aria-label="Форма оренди яхти">
+    <label for="fullName">
+    <input type="text" id="fullName" name="fullName" placeholder="Full Name" required>
+	</label>
+</form>
+
+
+---
+
+10. Список соцмереж без посилань
+
+<a href="">
+    <svg>
+        <use></use>
+    </svg>
+</a>
+
+
+Проблема: Пусті `href`, порожні `use`.
+
+---
+
+Хороші практики
+
+- Використання `modern-normalize`
+- Підключення Google Fonts через `preconnect`
+- Наявність `picture` з `srcset` для адаптивних зображень
+
+---
+
+## ЧАСТИНА 2: CSS (main.min.css)
+
+---
+
+Критичні проблеми
+
+1. `outline: 1px solid red` у продакшені
+
+
+.container {
+    outline: 1px solid red;
+}
+
+
+Це КАТАСТРОФА! Червоний контур видно на сторінці.
+
+Рішення: Прибрати перед деплоєм.
+
+---
+
+2. Відсутність CSS-змінних
+
+.hero__title {
+    color: var(--color4); /* Що таке --color4? */
+}
+
+Проблема: Змінні `--color1`, `--color3`, `--color4` не визначені в `:root`.
+
+Рішення:
+
+:root {
+    --color1: #ffffff;
+    --color2: #0b1018;
+    --color3: #93abae;
+    --color4: #f6f5ef;
+}
+
+
+---
+
+3. Фіксована ширина `.container`
+
+.container {
+    width: 375px; /* ФІКСОВАНА ШИРИНА */
+    padding: 0 20px;
+}
+
+
+Проблема: На великих екранах контент буде дуже вузьким.
+
+Рішення:
+
+.container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+
+---
+
+4. Дублювання медіа-запитів
+
+
+@media (max-width: 1023px) { ... }
+@media (max-width: 767px) { ... }
+
+Проблема: Багато дублювання коду.
+
+Рішення: Використовувати підхід Mobile First.
+
+---
+
+5. Конфліктуючі селектори
+
+
+@media (max-width: 1023px) {
+    .info { grid-template-columns: repeat(2, 1fr); }
+    .info > .info__item { display: none; } /* НЕ ДОБРЕ */
+}
+
+Проблема: Приховує всі картки, а потім показує перші дві.
+
+Краще:
+
+@media (max-width: 1023px) {
+    .info__list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+    }
+    .info__item:nth-child(n+3) {
+        display: none;
+    }
+}
+
+---
+
+Проблеми середньої важливості
+
+6. Занадто специфічні селектори
+
+
+.header .container { ... }
+.header .container > a { ... }
+
+
+Краще використовувати BEM:
+
+.header__container { ... }
+.header__logo { ... }
+
+
+---
+
+7. Магічні числа
+
+
+.hero__albom {
+    width: 306px;
+    height: 478px;
+    margin: 10px 25px;
+}
+
+.hero__title {
+    font-size: 60px;
+    margin: 40px 60px 0;
+}
+
+
+Рішення: Використовувати CSS-змінні або коментарі.
+
+---
+
+8. Непослідовні назви класів
+
+
+.hero__albom .hero__text { ... }
+.hero__money { ... }
+.info__nameB { ... } /* Чому B? */
+.dream__item1, .dream__item2, .dream__item3 { ... }
+
+
+Рекомендація: Дотримуватися BEM:
+
+```css
+.dream__item { ... }
+.dream__item--first { ... }
+.dream__item--second { ... }
+.dream__item--third { ... }
+```
+
+---
+
+Хороші практики
+
+- Використання `backdrop-filter` для скляних ефектів
+- Анімації з `transition` та `@keyframes`
+- Адаптивні зображення через `picture`
+
+---
+
+ЧАСТИНА 3: JavaScript (skript.js)
+
+---
+
+Критичні проблеми
+
+1. Відсутність перевірки на існування елементів
+
+const slider = document.querySelector('.team__list');
+const cards = document.querySelectorAll('.team__item');
+const dots = document.querySelectorAll('.team__dot');
+const nextButton = document.querySelector('.team__next');
+
+
+Проблема: Якщо елементів немає, код зламається.
+
+Рішення
+
+const slider = document.querySelector('.team__list');
+const cards = document.querySelectorAll('.team__item');
+const dots = document.querySelectorAll('.team__dot');
+const nextButton = document.querySelector('.team__next');
+
+if (!slider || !cards.length || !dots.length || !nextButton) {
+    console.warn('Slider elements not found');
+    return;
+}
+
+
+---
+
+2. Неправильний розрахунок ширини картки
+
+const cardWidth = cards[0].offsetWidth + 16;
+
+
+Проблема:
+- `+16` — це магічне число, яке має бути gap
+- Якщо `gap` зміниться в CSS, JS зламається
+
+Рішення:
+
+// Взяти з CSS
+const gap = parseFloat(getComputedStyle(slider).gap) || 0;
+const cardWidth = cards[0].offsetWidth + gap;
+
+---
+
+3. Відсутня обробка ресайзу
+
+
+// Якщо зміниться ширина вікна, картки не перераховуються
+
+
+Рішення:
+
+let resizeTimeout;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = setTimeout(() => {
+        const cardWidth = cards[0].offsetWidth + gap;
+        // Оновлення
+    }, 200);
+});
+
+
+---
+
+4. Немає підтримки свайпів на мобільних
+
+Рішення:
+
+let touchStartX = 0;
+let touchEndX = 0;
+
+slider.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].screenX;
+});
+
+slider.addEventListener('touchend', (e) => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+            // Свайп вліво → наступний
+            nextSlide();
+        } else {
+            // Свайп вправо → попередній
+            prevSlide();
+        }
+    }
+});
+
+---
+
+5. Зациклений слайдер без попередньої кнопки
+
+Є тільки `next`, але немає `prev`.
+
+Рішення: Додати `prev` кнопку та логіку.
+
+
+const prevButton = document.querySelector('.team__prev');
+
+function nextSlide() {
+    currentSlide = (currentSlide + 1) % cards.length;
+    updateSlider();
+}
+
+function prevSlide() {
+    currentSlide = (currentSlide - 1 + cards.length) % cards.length;
+    updateSlider();
+}
+
+prevButton.addEventListener('click', prevSlide);
+nextButton.addEventListener('click', nextSlide);
+
+
+---
+
+Проблеми середньої важливості
+
+6. Дублювання логіки
+
+
+dots.forEach((dot, index) => {
+    dot.classList.toggle('active', index === currentSlide);
+});
+```
+
+Цей код повторюється в `updateSlider` та в `scroll`.
+
+Рішення: Винести в окрему функцію:
+
+
+function updateDots() {
+    dots.forEach((dot, index) => {
+        dot.classList.toggle('active', index === currentSlide);
+    });
+}
+
+
+---
+
+7. Відсутня дебаунс для `scroll`
+
+
+slider.addEventListener('scroll', () => {
+    // Це спрацьовує дуже часто
+});
+
+
+Рішення: Використовувати `requestAnimationFrame`.
+
+
+let scrollRaf = null;
+slider.addEventListener('scroll', () => {
+    if (scrollRaf) cancelAnimationFrame(scrollRaf);
+    scrollRaf = requestAnimationFrame(() => {
+        // Оновлення
+        scrollRaf = null;
+    });
+});
+
+---
+
+8. Відсутня кнопка "пауза" для авто-слайдера
+
+Немає авто-слайдера взагалі.
+
+Рекомендація: Додати автопрокрутку з паузою.
+
+```javascript
+let autoplayInterval = null;
+
+function startAutoplay() {
+    stopAutoplay();
+    autoplayInterval = setInterval(nextSlide, 4000);
+}
+
+function stopAutoplay() {
+    if (autoplayInterval) {
+        clearInterval(autoplayInterval);
+        autoplayInterval = null;
+    }
+}
+
+slider.addEventListener('mouseenter', stopAutoplay);
+slider.addEventListener('mouseleave', startAutoplay);
+
+startAutoplay();
+
+
+---
+
+ЧАСТИНА 4: Загальні проблеми
+
+1. Відсутній `favicon`
+
+
+<!-- Немає favicon -->
+
+Рішення:
+
+<link rel="icon" type="image/svg+xml" href="./src/assets/icons/favicon.svg" />
+
+
+---
+
+2. Відсутні мета-теги SEO
+
+<!-- Немає Open Graph, Twitter Cards -->
+
+
+Рішення:
+
+<meta property="og:title" content="Yacht Adventures — оренда люксових яхт" />
+<meta property="og:description" content="Орендуйте яхту мрії та вирушайте в незабутню подорож" />
+<meta property="og:image" content="https://yacht-adventures.com/og-image.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+
+
+---
+
+3. Немає `skip-link`
+
+Користувачі клавіатури не можуть пропустити навігацію.
+
+
+<a href="#main-content" class="skip-link">Перейти до контенту</a>
+
+
+---
+
+4. Немає обробки помилок у JS
+
+
+// Якщо cards[0] не існує — помилка
+const cardWidth = cards[0].offsetWidth + 16;
+
+---
+
+Підсумковий чек-ліст
+
+| Проблема | Рівень | Статус |
+|---------|--------|--------|
+| `outline: 1px solid red` | Критично | |
+| Невизначені CSS-змінні | Критично | |
+| Пусті `src` у зображеннях | Критично | |
+| Фіксована ширина контейнера | Критично | |
+| Відсутня перевірка елементів у JS | Критично | |
+| Дублювання коду | Середня | |
+| Непослідовні назви класів | Середня | |
+| Відсутній авто-слайдер | Середня | |
+| Порожні `alt` атрибути | Середня | |
+| Відсутній `skip-link` | Середня | |
+| Немає `prev` кнопки | Низька | |
+
+---
+
+Рекомендації першочергово
+
+1. Видалити `outline: 1px solid red` з CSS
+2. Визначити CSS-змінні в `:root`
+3. Виправити шляхи до зображень 
+4. Змінити ширину контейнера на `max-width`
+5. Додати перевірку елементів у JavaScript
+6. Додати `alt` атрибути до всіх зображень
+
+---
+
+Покращений варіант JavaScript
+
+
+(function() {
+    'use strict';
+
+    const slider = document.querySelector('.team__list');
+    const cards = document.querySelectorAll('.team__item');
+    const dots = document.querySelectorAll('.team__dot');
+    const nextButton = document.querySelector('.team__next');
+    const prevButton = document.querySelector('.team__prev');
+
+    // Перевірка наявності елементів
+    if (!slider || !cards.length || !dots.length || !nextButton) {
+        console.warn('Slider elements not found');
+        return;
+    }
+
+    let currentSlide = 0;
+    let autoplayInterval = null;
+    let isTransitioning = false;
+
+    // Отримуємо gap з CSS
+    const computedStyle = getComputedStyle(slider);
+    const gap = parseFloat(computedStyle.gap) || 24;
+
+    function getCardWidth() {
+        return cards[0]?.offsetWidth + gap || 300;
+    }
+
+    function updateSlider() {
+        if (isTransitioning) return;
+        isTransitioning = true;
+
+        const cardWidth = getCardWidth();
+        slider.scrollTo({
+            left: currentSlide * cardWidth,
+            behavior: 'smooth'
+        });
+
+        updateDots();
+
+        setTimeout(() => {
+            isTransitioning = false;
+        }, 400);
+    }
+
+    function updateDots() {
+        dots.forEach((dot, index) => {
+            dot.classList.toggle('active', index === currentSlide);
+        });
+    }
+
+    function nextSlide() {
+        if (isTransitioning) return;
+        currentSlide = (currentSlide + 1) % cards.length;
+        updateSlider();
+    }
+
+    function prevSlide() {
+        if (isTransitioning) return;
+        currentSlide = (currentSlide - 1 + cards.length) % cards.length;
+        updateSlider();
+    }
+
+    function startAutoplay() {
+        stopAutoplay();
+        autoplayInterval = setInterval(nextSlide, 4000);
+    }
+
+    function stopAutoplay() {
+        if (autoplayInterval) {
+            clearInterval(autoplayInterval);
+            autoplayInterval = null;
+        }
+    }
+
+    // Обробка ресайзу
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            updateSlider();
+        }, 200);
+    });
+
+    // Обробка кліків
+    nextButton.addEventListener('click', () => {
+        stopAutoplay();
+        nextSlide();
+        startAutoplay();
+    });
+
+    if (prevButton) {
+        prevButton.addEventListener('click', () => {
+            stopAutoplay();
+            prevSlide();
+            startAutoplay();
+        });
+    }
+
+    // Обробка скролу з debounce
+    let scrollRaf = null;
+    slider.addEventListener('scroll', () => {
+        if (scrollRaf) cancelAnimationFrame(scrollRaf);
+        scrollRaf = requestAnimationFrame(() => {
+            const cardWidth = getCardWidth();
+            const newIndex = Math.round(slider.scrollLeft / cardWidth);
+            if (newIndex !== currentSlide && newIndex < cards.length) {
+                currentSlide = newIndex;
+                updateDots();
+            }
+            scrollRaf = null;
+        });
+    });
+
+    // Свайпи
+    let touchStartX = 0;
+    let touchEndX = 0;
+
+    slider.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    slider.addEventListener('touchend', (e) => {
+        touchEndX = e.changedTouches[0].screenX;
+        const diff = touchStartX - touchEndX;
+        if (Math.abs(diff) > 50) {
+            stopAutoplay();
+            if (diff > 0) {
+                nextSlide();
+            } else {
+                prevSlide();
+            }
+            startAutoplay();
+        }
+    }, { passive: true });
+
+    // Автоплей
+    slider.addEventListener('mouseenter', stopAutoplay);
+    slider.addEventListener('mouseleave', startAutoplay);
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopAutoplay();
+        else startAutoplay();
+    });
+
+    // Ініціалізація
+    updateSlider();
+    startAutoplay();
+
+})();
+```
+
+---
+
+Висновок
+
+Проєкт потребує серйозного доопрацювання!
+
+ Головні проблеми:
+
+1. CSS: `outline: red`, відсутні змінні, фіксована ширина
+2. HTML: пусті `src`, погані `alt`, неправильна семантика
+3. JavaScript: немає перевірок, баги в слайдері
+
+Рекомендація: 
+Почати з виправлення критичних помилок, потім покращити структуру та додати відсутні функції.
